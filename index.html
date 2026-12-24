@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090d">
+<title>FLARE ARENA — Camera Test</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10131b;display:none}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent 28%,transparent 65%,rgba(0,0,0,.75));pointer-events:none}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px}
+.panel{width:min(440px,100%);background:rgba(12,15,22,.94);border:1px solid #ff642e66;border-radius:22px;padding:24px;text-align:center;box-shadow:0 0 35px #ff4d241c}
+h1{font-size:30px;letter-spacing:2px;margin:0 0 8px;color:#ff7138}p{color:#c8cbd2;line-height:1.7;font-size:14px}
+button{border:0;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#ff3d24,#ff9b25);color:#160905;width:100%;margin-top:10px}
+button.secondary{background:#242a36;color:white;border:1px solid #ffffff22}
+#hud{display:none;position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:18px;left:16px;right:16px;display:flex;justify-content:space-between;gap:10px}
+.pill{background:#090d16c9;border:1px solid #ff6b3766;border-radius:999px;padding:9px 13px;font-size:12px}
+.center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:180px;height:180px;border:1px solid #ff7b40aa;border-radius:50%;box-shadow:0 0 25px #ff572e55}
+.center:before,.center:after{content:"";position:absolute;background:#ff9a42aa}
+.center:before{width:1px;height:220px;left:50%;top:-20px}.center:after{height:1px;width:220px;top:50%;left:-20px}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#ffb52f;box-shadow:0 0 12px 7px #ff572e99,0 0 45px 18px #ff572e55}
+.bottom{position:absolute;bottom:22px;left:16px;right:16px;display:flex;gap:10px;align-items:end;justify-content:space-between}
+.bottom button{pointer-events:auto;width:auto;min-width:110px;margin:0;padding:12px 14px}
+.note{position:absolute;bottom:88px;left:16px;right:16px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 5px #000}
+#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#111827eF;border:1px solid #ff8a44;border-radius:12px;padding:10px 14px;font-size:13px;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video><div id="shade"></div>
+<div id="screen"><div class="panel">
+<h1>FLARE ARENA</h1>
+<p>اختبار الكاميرا — وجّه هاتفك إلى مساحة مفتوحة وشغّل عرض الساحة التجريبي.</p>
+<p>سيطلب المتصفح إذن استخدام الكاميرا. لا يتم تسجيل الفيديو أو إرساله إلى خادم.</p>
+<button id="start">تشغيل الكاميرا</button>
+<button class="secondary" id="demo">تجربة الواجهة بدون كاميرا</button>
+<p style="font-size:11px;color:#9299a7">هذا اختبار بصري بالكاميرا مع طبقة HUD فقط، وليس تتبّع AR حقيقياً للمكان.</p>
+</div></div>
+<div id="hud">
+ <div class="top"><div class="pill">FLARE ARENA · TEST</div><div class="pill" id="status">وضع الكاميرا</div></div>
+ <div class="center"><div class="core"></div></div>
+ <div class="note">نواة طاقة تجريبية — حرّك الهاتف لمعاينة الواجهة</div>
+ <div class="bottom"><button id="back" class="secondary">القائمة</button><button id="pulse">نبضة طاقة ✦</button></div>
+</div>
+<div id="toast"></div>
+<script>
+const video=document.getElementById('cam'), screen=document.getElementById('screen'), hud=document.getElementById('hud'), toast=document.getElementById('toast');
+let stream=null;
+function showHUD(camera){screen.style.display='none';hud.style.display='block';video.style.display=camera?'block':'none';document.getElementById('status').textContent=camera?'وضع الكاميرا':'وضع تجريبي';}
+function message(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',2200)}
+document.getElementById('start').onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia){message('المتصفح لا يدعم تشغيل الكاميرا هنا. جرّب Safari عبر رابط HTTPS.');return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=stream;await video.play();showHUD(true)}
+ catch(e){message('تعذّر تشغيل الكاميرا. اسمح لـ Safari باستخدام الكاميرا ثم أعد المحاولة.')}
+};
+document.getElementById('demo').onclick=()=>showHUD(false);
+document.getElementById('back').onclick=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';hud.style.display='none';screen.style.display='flex'};
+document.getElementById('pulse').onclick=()=>{document.querySelector('.core').animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(2.2)',opacity:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:650});message('تم تفعيل نبضة الطاقة التجريبية!')};
+</script>
+</body>
+</html>
