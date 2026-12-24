@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FLARE ARENA — Test Build</title>
+<style>
+:root{--bg:#09090b;--panel:#171316;--red:#ff3b20;--orange:#ff7a18;--yellow:#ffd166;--text:#fff4ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#3b140c 0,#120d10 45%,#070709 100%);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:22px 16px 40px}.brand{text-align:center;padding:22px 8px}.brand small{letter-spacing:5px;color:#ff9a55}.brand h1{font-size:clamp(38px,9vw,76px);line-height:1;margin:12px 0;background:linear-gradient(90deg,#ff351e,#ff9a22,#ffe08a);-webkit-background-clip:text;color:transparent;text-shadow:0 0 30px #ff4b2533}.brand p{color:#d6b5a8}
+.panel{background:#171316dd;border:1px solid #78301e;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 40px #0008}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+button,select,input{font:inherit;border-radius:12px;border:1px solid #854126;background:#241713;color:white;padding:12px}button{background:linear-gradient(100deg,#ff3b20,#ff841c);border:0;font-weight:800;cursor:pointer}button.secondary{background:#2a2020;border:1px solid #854126}button:active{transform:scale(.98)}
+label{display:block;color:#e8b8a4;margin:10px 0 6px}.muted{color:#c4a69b;font-size:14px}.tag{display:inline-block;background:#3a1b14;border:1px solid #a84b2b;color:#ffbd83;border-radius:99px;padding:5px 10px;font-size:12px;margin:3px}
+.hidden{display:none!important}.arena{height:310px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#170c0e,#32140e 58%,#100b0d);border:1px solid #8d351e;perspective:500px}
+.gridfloor{position:absolute;left:-20%;right:-20%;bottom:-55px;height:210px;background:linear-gradient(#ff4b241a 1px,transparent 1px),linear-gradient(90deg,#ff4b241a 1px,transparent 1px);background-size:32px 32px;transform:rotateX(58deg);box-shadow:0 -20px 80px #ff4b2420}
+.orb{position:absolute;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5b0,#ff9b23 25%,#f22b18 65%,transparent 72%);filter:drop-shadow(0 0 20px #ff4b24);top:32%;left:calc(50% - 30px);animation:pulse 1.8s infinite alternate}
+@keyframes pulse{to{transform:scale(1.22);filter:drop-shadow(0 0 35px #ff9b23)}}
+.score{display:flex;justify-content:space-between;font-weight:800}.status{color:#ffd08c}.choice{display:flex;gap:10px;align-items:center}.avatar{font-size:36px;background:#321b16;border-radius:14px;padding:10px}
+footer{text-align:center;color:#9d8278;font-size:12px;margin-top:24px}
+</style></head>
+<body><main>
+<header class="brand"><small>ARCADE • PARTY • ARENA</small><h1>FLARE ARENA</h1><p>نسخة اختبار أولية — عالم النار يبدأ هنا</p><span class="tag">FIRE EDITION</span><span class="tag">PROTOTYPE 0.1</span></header>
+<section id="home" class="panel">
+<h2>مرحباً بك في الساحة</h2><p class="muted">اختر شخصيتك، أنشئ بارتي تجريبي، ثم ادخل ساحة التدريب.</p>
+<label>اسم اللاعب</label><input id="playerName" maxlength="16" placeholder="اكتب اسمك" value="Player">
+<label>الشخصية</label><div class="row"><button class="secondary" onclick="pick(0)" id="c0">🔥 الحارس</button><button class="secondary" onclick="pick(1)" id="c1">⚡ السريع</button><button class="secondary" onclick="pick(2)" id="c2">🛡️ المستكشف</button></div>
+<p id="picked" class="muted">الشخصية المختارة: 🔥 الحارس</p>
+<div class="row"><button onclick="createParty()">إنشاء بارتي تجريبي</button><button class="secondary" onclick="showArena()">دخول فردي</button></div>
+<div id="party" class="hidden"><hr style="border-color:#63301f"><h3>البارتي جاهز!</h3><p>رمز الدعوة التجريبي: <b id="code">FLARE-0000</b></p><p class="muted">هذا الرمز للعرض داخل النموذج فقط؛ لا ينشئ اتصالاً حقيقياً بين الأجهزة.</p><button onclick="showArena()">ابدأ التدريب</button></div>
+</section>
+<section id="game" class="panel hidden">
+<div class="score"><span id="nameLabel">Player</span><span>النقاط: <b id="score">0</b></span></div>
+<p class="status" id="gameStatus">ساحة التدريب — اضغط على نواة الطاقة لجمع النقاط.</p>
+<div class="arena" id="arena" onclick="hit(event)"><div class="gridfloor"></div><div class="orb"></div></div>
+<div class="row" style="margin-top:12px"><button onclick="hit()">⚡ اجمع طاقة</button><button class="secondary" onclick="resetGame()">إعادة الجولة</button><button class="secondary" onclick="goHome()">القائمة الرئيسية</button></div>
+<p class="muted">هذه محاكاة واجهة ثنائية الأبعاد للتجربة فقط، وليست AR أو VR حقيقية ولا تحتوي على لعب جماعي متصل.</p>
+</section>
+<footer>FLARE ARENA • TEST BUILD • Not an App Store release</footer>
+</main>
+<script>
+let character=0,points=0;
+const chars=["🔥 الحارس","⚡ السريع","🛡️ المستكشف"];
+function pick(i){character=i;document.getElementById('picked').textContent="الشخصية المختارة: "+chars[i];[0,1,2].forEach(n=>document.getElementById('c'+n).style.outline=n===i?"2px solid #ffd166":"none")}
+function createParty(){document.getElementById('party').classList.remove('hidden');document.getElementById('code').textContent="FLARE-"+Math.floor(1000+Math.random()*9000)}
+function showArena(){document.getElementById('home').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('nameLabel').textContent=document.getElementById('playerName').value||"Player";document.getElementById('gameStatus').textContent="شخصيتك: "+chars[character]+" — اضغط على نواة الطاقة."}
+function hit(){points++;document.getElementById('score').textContent=points;document.getElementById('gameStatus').textContent=points%5===0?"رائع! وصلت إلى "+points+" نقاط.":"تم جمع الطاقة!";}
+function resetGame(){points=0;document.getElementById('score').textContent=0;document.getElementById('gameStatus').textContent="بدأت جولة جديدة."}
+function goHome(){document.getElementById('game').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
+pick(0);
+</script></body></html>
